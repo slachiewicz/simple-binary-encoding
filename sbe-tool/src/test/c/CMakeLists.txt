@@ -73,6 +73,8 @@ sbe_test(InfinityTest c_codecs)
 sbe_test(Uint64LengthTest c_codecs)
 sbe_test(VarDataLengthPrefixBoundsTest c_codecs)
 sbe_test(VarDataLengthPrefixNoBoundsCheckTest c_codecs)
+sbe_test(WireBlockLengthTest c_codecs)
+sbe_test(WireBlockLengthNoBoundsCheckTest c_codecs)
 
 # Compile a dummy C source to test C compliance of generated headers.
 add_executable(CComplianceTest CComplianceTest.c)
