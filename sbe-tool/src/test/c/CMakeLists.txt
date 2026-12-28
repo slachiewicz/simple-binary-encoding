@@ -39,6 +39,7 @@ set(ISSUE889_SCHEMA ${CODEC_SCHEMA_DIR}/issue889.xml)
 set(FLOATING_POINT_INFINITY_SCHEMA ${CODEC_SCHEMA_DIR}/floating-point-infinity-schema.xml)
 set(UINT64_LENGTH_SCHEMA ${CODEC_SCHEMA_DIR}/uint64-length-schema.xml)
 set(WIRE_BOUNDS_SCHEMA ${CODEC_SCHEMA_DIR}/wire-bounds-test-schema.xml)
+set(UINT64_VAR_DATA_LENGTH_SCHEMA ${CODEC_SCHEMA_DIR}/uint64-var-data-length-schema.xml)
 
 set(GENERATED_CODECS
     ${C_CODEC_TARGET_DIR}
@@ -47,6 +48,7 @@ set(GENERATED_CODECS
 add_custom_command(
     OUTPUT ${GENERATED_CODECS}
     DEPENDS sbe-jar ${SBE_JAR} ${CODE_GENERATION_SCHEMA} ${CODE_GENERATION_SCHEMA_WITH_VERSION} ${GROUP_WITH_DATA_SCHEMA} ${ISSUE889_SCHEMA} ${FLOATING_POINT_INFINITY_SCHEMA} ${UINT64_LENGTH_SCHEMA} ${WIRE_BOUNDS_SCHEMA}
+    DEPENDS sbe-jar ${SBE_JAR} ${CODE_GENERATION_SCHEMA} ${CODE_GENERATION_SCHEMA_WITH_VERSION} ${GROUP_WITH_DATA_SCHEMA} ${ISSUE889_SCHEMA} ${FLOATING_POINT_INFINITY_SCHEMA} ${UINT64_LENGTH_SCHEMA} ${UINT64_VAR_DATA_LENGTH_SCHEMA}
     COMMAND
         ${Java_JAVA_EXECUTABLE} --add-opens java.base/jdk.internal.misc=ALL-UNNAMED
             -Dsbe.output.dir=${C_CODEC_TARGET_DIR}
@@ -60,6 +62,7 @@ add_custom_command(
             ${FLOATING_POINT_INFINITY_SCHEMA}
             ${UINT64_LENGTH_SCHEMA}
             ${WIRE_BOUNDS_SCHEMA}
+            ${UINT64_VAR_DATA_LENGTH_SCHEMA}
 )
 
 add_custom_target(c_codecs DEPENDS ${GENERATED_CODECS})
@@ -75,6 +78,8 @@ sbe_test(VarDataLengthPrefixBoundsTest c_codecs)
 sbe_test(VarDataLengthPrefixNoBoundsCheckTest c_codecs)
 sbe_test(WireBlockLengthTest c_codecs)
 sbe_test(WireBlockLengthNoBoundsCheckTest c_codecs)
+sbe_test(VarDataUint64LengthTest c_codecs)
+sbe_test(VarDataUint64LengthNoBoundsCheckTest c_codecs)
 
 # Compile a dummy C source to test C compliance of generated headers.
 add_executable(CComplianceTest CComplianceTest.c)
