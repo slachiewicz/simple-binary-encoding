@@ -119,6 +119,8 @@ sbe_test(VersionedMessageTest codecs)
 sbe_test(Uint64LengthTest codecs)
 sbe_test(VarDataAsStringBoundsTest codecs)
 sbe_test(VarDataAsStringNoBoundsCheckTest codecs)
+sbe_test(VarDataLengthPrefixBoundsTest codecs)
+sbe_test(VarDataLengthPrefixNoBoundsCheckTest codecs)
 
 # OtfMessageEncoderTest lives in the otf/ subdirectory and provides its own main() that takes the
 # IR file path as argv[1]; it is handed the generated code-generation-schema IR.
