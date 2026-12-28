@@ -365,7 +365,8 @@ std::size_t decodeData(
             bufferIndex += dataToken.offset();
         }
 
-        if ((bufferIndex + dataLength) > length)
+        // bufferIndex <= length is established by the offset check above, the subtraction cannot wrap whereas the addition can
+        if (dataLength > static_cast<std::uint64_t>(length - bufferIndex))
         {
             throw std::runtime_error("length too short for data field");
         }
