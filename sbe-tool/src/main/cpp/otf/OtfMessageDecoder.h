@@ -352,7 +352,7 @@ std::size_t decodeData(
         Token &lengthToken = tokens->at(tokenIndex + 2);
         Token &dataToken = tokens->at(tokenIndex + 3);
 
-        if ((bufferIndex + dataToken.offset()) > length)
+        if (isPresent && (bufferIndex + dataToken.offset()) > length)
         {
             throw std::runtime_error("length too short for data length field");
         }
