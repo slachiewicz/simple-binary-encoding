@@ -47,6 +47,7 @@ set(VERSIONED_MESSAGE_V1_SCHEMA ${CODEC_SCHEMA_DIR}/versioned-message-v1.xml)
 set(VERSIONED_MESSAGE_V2_SCHEMA ${CODEC_SCHEMA_DIR}/versioned-message-v2.xml)
 set(UINT64_LENGTH_SCHEMA ${CODEC_SCHEMA_DIR}/uint64-length-schema.xml)
 set(WIRE_BOUNDS_SCHEMA ${CODEC_SCHEMA_DIR}/wire-bounds-test-schema.xml)
+set(UINT64_VAR_DATA_LENGTH_SCHEMA ${CODEC_SCHEMA_DIR}/uint64-var-data-length-schema.xml)
 
 set(GENERATED_CODECS
     ${CXX_CODEC_TARGET_DIR}
@@ -69,6 +70,7 @@ add_custom_command(
         ${VERSIONED_MESSAGE_V2_SCHEMA}
         ${UINT64_LENGTH_SCHEMA}
         ${WIRE_BOUNDS_SCHEMA}
+        ${UINT64_VAR_DATA_LENGTH_SCHEMA}
     sbe-jar ${SBE_JAR}
     COMMAND
         ${Java_JAVA_EXECUTABLE} --add-opens java.base/jdk.internal.misc=ALL-UNNAMED
@@ -96,6 +98,7 @@ add_custom_command(
             ${VERSIONED_MESSAGE_V2_SCHEMA}
             ${UINT64_LENGTH_SCHEMA}
             ${WIRE_BOUNDS_SCHEMA}
+            ${UINT64_VAR_DATA_LENGTH_SCHEMA}
 )
 
 add_custom_target(codecs DEPENDS ${GENERATED_CODECS})
@@ -121,6 +124,8 @@ sbe_test(VarDataAsStringBoundsTest codecs)
 sbe_test(VarDataAsStringNoBoundsCheckTest codecs)
 sbe_test(VarDataLengthPrefixBoundsTest codecs)
 sbe_test(VarDataLengthPrefixNoBoundsCheckTest codecs)
+sbe_test(VarDataUint64LengthTest codecs)
+sbe_test(VarDataUint64LengthNoBoundsCheckTest codecs)
 
 # OtfMessageEncoderTest lives in the otf/ subdirectory and provides its own main() that takes the
 # IR file path as argv[1]; it is handed the generated code-generation-schema IR.
