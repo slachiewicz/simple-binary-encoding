@@ -157,7 +157,7 @@ class PrimitiveValue
 {
 public:
     PrimitiveValue(PrimitiveType type, std::size_t valueLength, const char *value) :
-        m_type(type)
+        m_type(type), m_size(0), m_value()
     {
         if (0 == valueLength)
         {
