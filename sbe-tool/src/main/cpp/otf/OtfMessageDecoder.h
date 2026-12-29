@@ -303,6 +303,11 @@ std::size_t decodeData(
             bufferIndex += dataToken.offset();
         }
 
+        if (dataLength > lengthToken.encoding().applicableMaxUIntValue())
+        {
+            throw std::runtime_error("var data length too large for length type");
+        }
+
         // bufferIndex <= length is established by the offset check above, the subtraction cannot wrap whereas the addition can
         if (dataLength > static_cast<std::uint64_t>(length - bufferIndex))
         {

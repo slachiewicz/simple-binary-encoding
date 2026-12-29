@@ -17,6 +17,7 @@
 #include <limits>
 #include <memory>
 #include <stdexcept>
+#include <string>
 #include <vector>
 
 #include "gtest/gtest.h"
@@ -59,7 +60,7 @@ protected:
 TEST_F(OtfVarDataLengthTest, shouldRejectUint64LengthThatWrapsBufferIndex)
 {
     WireBuffer buffer;
-    buffer.u32(1).u64(std::numeric_limits<std::uint64_t>::max()).bytes("abcd");
+    buffer.u32(1).u64(std::numeric_limits<std::uint64_t>::max() - 1).bytes("abcd");
     VarDataListener listener;
 
     EXPECT_THROW(
@@ -76,4 +77,34 @@ TEST_F(OtfVarDataLengthTest, shouldDecodeVarDataEndingAtBufferEnd)
     EXPECT_EQ(OtfMessageDecoder::decode(buffer.data(), buffer.size(), 0, 4, m_tokens, listener), buffer.size());
     EXPECT_EQ(listener.varDataCount, 1u);
     EXPECT_EQ(listener.lastLength, 4u);
+}
+
+static void decodeMaxLengthMessage(const int templateId, const std::uint8_t length, VarDataListener &listener)
+{
+    IrDecoder ir;
+    ASSERT_EQ(ir.decode("var-data-max-length-schema.sbeir"), 0);
+    std::shared_ptr<std::vector<Token>> tokens = ir.message(templateId, 0);
+    ASSERT_TRUE(tokens);
+
+    WireBuffer buffer;
+    buffer.u32(1).u8(length).bytes(std::string(300, 'x'));
+    OtfMessageDecoder::decode(buffer.data(), buffer.size(), 0, 4, tokens, listener);
+}
+
+TEST(OtfVarDataMaxLengthTest, shouldRejectLengthAboveDefaultMaxValue)
+{
+    VarDataListener listener;
+    EXPECT_NO_THROW(decodeMaxLengthMessage(1, 254, listener));
+    EXPECT_EQ(listener.lastLength, 254u);
+    EXPECT_THROW(decodeMaxLengthMessage(1, 255, listener), std::runtime_error);
+    EXPECT_EQ(listener.varDataCount, 1u);
+}
+
+TEST(OtfVarDataMaxLengthTest, shouldRejectLengthAboveSchemaMaxValue)
+{
+    VarDataListener listener;
+    EXPECT_NO_THROW(decodeMaxLengthMessage(2, 10, listener));
+    EXPECT_EQ(listener.lastLength, 10u);
+    EXPECT_THROW(decodeMaxLengthMessage(2, 11, listener), std::runtime_error);
+    EXPECT_EQ(listener.varDataCount, 1u);
 }

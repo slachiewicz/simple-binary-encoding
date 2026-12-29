@@ -47,6 +47,7 @@ set(VERSIONED_MESSAGE_V1_SCHEMA ${CODEC_SCHEMA_DIR}/versioned-message-v1.xml)
 set(VERSIONED_MESSAGE_V2_SCHEMA ${CODEC_SCHEMA_DIR}/versioned-message-v2.xml)
 set(UINT64_LENGTH_SCHEMA ${CODEC_SCHEMA_DIR}/uint64-length-schema.xml)
 set(UINT64_VAR_DATA_LENGTH_SCHEMA ${CODEC_SCHEMA_DIR}/uint64-var-data-length-schema.xml)
+set(VAR_DATA_MAX_LENGTH_SCHEMA ${CODEC_SCHEMA_DIR}/var-data-max-length-schema.xml)
 
 set(GENERATED_CODECS
     ${CXX_CODEC_TARGET_DIR}
@@ -69,6 +70,7 @@ add_custom_command(
         ${VERSIONED_MESSAGE_V2_SCHEMA}
         ${UINT64_LENGTH_SCHEMA}
         ${UINT64_VAR_DATA_LENGTH_SCHEMA}
+        ${VAR_DATA_MAX_LENGTH_SCHEMA}
     sbe-jar ${SBE_JAR}
     COMMAND
         ${Java_JAVA_EXECUTABLE} --add-opens java.base/jdk.internal.misc=ALL-UNNAMED
@@ -96,6 +98,7 @@ add_custom_command(
             ${VERSIONED_MESSAGE_V2_SCHEMA}
             ${UINT64_LENGTH_SCHEMA}
             ${UINT64_VAR_DATA_LENGTH_SCHEMA}
+            ${VAR_DATA_MAX_LENGTH_SCHEMA}
 )
 
 add_custom_target(codecs DEPENDS ${GENERATED_CODECS})
