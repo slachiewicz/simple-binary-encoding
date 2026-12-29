@@ -967,6 +967,7 @@ tasks.register('generateCSharpTestCodecs', JavaExec) {
             'sbe-tool/src/test/resources/example-bigendian-test-schema.xml',
             'sbe-tool/src/test/resources/field-order-check-schema.xml',
             'sbe-tool/src/test/resources/floating-point-infinity-schema.xml',
+            'sbe-tool/src/test/resources/var-data-max-length-schema.xml',
             'sbe-benchmarks/src/main/resources/fix-message-samples.xml']
 }
 
