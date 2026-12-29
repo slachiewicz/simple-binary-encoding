@@ -551,6 +551,7 @@ public class CGenerator implements CodeGenerator
                 "    %4$s length_field_value;\n" +
                 "    memcpy(&length_field_value, codec->buffer + %6$s_sbe_position(codec), sizeof(%4$s));\n" +
                 "    uint64_t data_length = %5$s(length_field_value);\n" +
+                generateLengthMaxCheck(lengthToken.encoding(), "data_length", "return NULL;") +
                 "    uint64_t pos = %6$s_sbe_position(codec) + %3$d;\n" +
                 "    const char *field_ptr = codec->buffer + pos;\n\n" +
                 generateDataPositionAdvance("%6$s", "data_length", "return NULL;") +
@@ -579,6 +580,7 @@ public class CGenerator implements CodeGenerator
                 "    %5$s length_field_value;\n" +
                 "    memcpy(&length_field_value, codec->buffer + length_position, sizeof(%5$s));\n" +
                 "    uint64_t data_length = %4$s(length_field_value);\n" +
+                generateLengthMaxCheck(lengthToken.encoding(), "data_length", "return 0;") +
                 "    uint64_t bytes_to_copy = length < data_length ? length : data_length;\n" +
                 "    uint64_t pos = %6$s_sbe_position(codec);\n\n" +
                 generateDataPositionAdvance("%6$s", "data_length", "return 0;") +
@@ -598,6 +600,10 @@ public class CGenerator implements CodeGenerator
                 "{\n" +
                 "%2$s" +
                 "    %4$s length_field_value = %5$s_%1$s_length(codec);\n" +
+                generateLengthMaxCheck(
+                    lengthToken.encoding(),
+                    "length_field_value",
+                    "struct %6$s_string_view ret = {NULL, 0};\n        return ret;") +
                 "    uint64_t pos = %5$s_sbe_position(codec) + %3$d;\n" +
                 "    const char *field_ptr = codec->buffer + pos;\n\n" +
                 generateDataPositionAdvance(
@@ -618,6 +624,7 @@ public class CGenerator implements CodeGenerator
                 "    const char *src,\n" +
                 "    const %3$s length)\n" +
                 "{\n" +
+                generateLengthMaxCheck(lengthToken.encoding(), "length", "return NULL;") +
                 "    uint64_t length_of_length_field = %2$d;\n" +
                 "    uint64_t length_position = %5$s_sbe_position(codec);\n" +
                 "    %3$s length_field_value = %4$s(length);\n" +
@@ -644,6 +651,21 @@ public class CGenerator implements CodeGenerator
         }
 
         return sb;
+    }
+
+    /*
+     * A var data length above the maxValue of its length type is invalid on the wire, whether or not the data fits in
+     * the buffer. The check stays on with SBE_NO_BOUNDS_CHECK.
+     */
+    private static String generateLengthMaxCheck(
+        final Encoding lengthEncoding, final String lengthName, final String failure)
+    {
+        return
+            "    if (" + lengthName + " > " + generateMaxValueLiteral(lengthEncoding) + ")\n" +
+            "    {\n" +
+            "        errno = E109;\n" +
+            "        " + failure + "\n" +
+            "    }\n\n";
     }
 
     /*
