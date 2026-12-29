@@ -1216,6 +1216,9 @@ public class GolangGenerator implements CodeGenerator
             varName,
             propertyName));
 
+        final String maxLength = Long.toUnsignedString(tokens.get(2).encoding().applicableMaxValue().longValue());
+        imports.peek().add("fmt");
+
         // The length comes off the wire, so the slice grows by at most VAR_DATA_DECODE_CHUNK_LENGTH elements
         // at a time as bytes arrive. Compare as uint64 so a uint64 length above math.MaxInt cannot go negative.
         decode.append(String.format(
@@ -1224,6 +1227,9 @@ public class GolangGenerator implements CodeGenerator
             "\t\tvar %2$sLength %4$s\n" +
             "\t\tif err := _m.Read%3$s(_r, &%2$sLength); err != nil {\n" +
             "\t\t\treturn err\n" +
+            "\t\t}\n" +
+            "\t\tif uint64(%2$sLength) > " + maxLength + " {\n" +
+            "\t\t\treturn fmt.Errorf(\"%2$s length %%d exceeds maximum " + maxLength + "\", %2$sLength)\n" +
             "\t\t}\n" +
             "\t\t%1$c.%2$s = %1$c.%2$s[:0]\n" +
             "\t\tfor uint64(len(%1$c.%2$s)) < uint64(%2$sLength) {\n" +

@@ -167,6 +167,9 @@ func DecodeData(
 			if err != nil {
 				panic(fmt.Errorf("invalid length encoding %s", err))
 			}
+			if dataLength > lengthTokenEncoding.applicableMaxUIntValue() {
+				panic("length too long for length type")
+			}
 			bufferIndex += int(dataToken.Offset())
 		}
 

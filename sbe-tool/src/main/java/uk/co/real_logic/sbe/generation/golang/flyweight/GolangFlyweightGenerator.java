@@ -1036,6 +1036,7 @@ public class GolangFlyweightGenerator implements CodeGenerator
                 indent + "\tlengthPosition := m.SbePosition()\n" +
                 indent +
                 "\tdataLength := uint64(%4$s(m.buffer[lengthPosition : lengthPosition+lengthOfLengthField]))\n" +
+                generateMaxLengthCheck(lengthToken.encoding(), "dataLength", indent) +
                 indent + "\tm.SetSbePosition(lengthPosition + lengthOfLengthField + dataLength)\n" +
                 indent + "\treturn dataLength\n" +
                 indent + "}\n",
@@ -1050,6 +1051,7 @@ public class GolangFlyweightGenerator implements CodeGenerator
                 indent + "func (m *%6$s) %1$s() string {\n" +
                 "%2$s" +
                 indent + "\tlengthFieldValue := uint64(%4$s(m.buffer[m.SbePosition() : m.SbePosition()+%3$d]))\n" +
+                generateMaxLengthCheck(lengthToken.encoding(), "lengthFieldValue", indent) +
                 indent + "\tm.SetSbePosition(m.SbePosition() + uint64(%3$d))\n" +
                 indent + "\tpos := m.SbePosition()\n" +
                 indent + "\tm.SetSbePosition(pos + lengthFieldValue)\n" +
@@ -1070,6 +1072,7 @@ public class GolangFlyweightGenerator implements CodeGenerator
                 indent + "\tm.SetSbePosition(m.SbePosition() + lengthOfLengthField)\n" +
                 indent +
                 "\tdataLength := uint64(%4$s(m.buffer[lengthPosition : lengthPosition+lengthOfLengthField]))\n" +
+                generateMaxLengthCheck(lengthToken.encoding(), "dataLength", indent) +
                 indent + "\tbytesToCopy := dataLength\n" +
                 indent + "\tif uint64(len(dst)) < dataLength {\n" +
                 indent + "\t\tbytesToCopy = uint64(len(dst))\n" +
@@ -1095,6 +1098,7 @@ public class GolangFlyweightGenerator implements CodeGenerator
                 indent + "\tlengthPosition := m.SbePosition()\n" +
                 indent +
                 "\tdataLength := uint64(%4$s(m.buffer[lengthPosition : lengthPosition+lengthOfLengthField]))\n" +
+                generateMaxLengthCheck(lengthToken.encoding(), "dataLength", indent) +
                 indent + "\tpos := lengthPosition + lengthOfLengthField\n" +
                 indent + "\tm.SetSbePosition(pos + dataLength)\n" +
                 indent + "\treturn m.buffer[pos : pos+dataLength : pos+dataLength]\n" +
@@ -1109,6 +1113,7 @@ public class GolangFlyweightGenerator implements CodeGenerator
                 lengthToken.encoding().byteOrder(), lengthToken.encoding().primitiveType());
             new Formatter(sb).format("\n" +
                 indent + "func (m *%5$s) Put%1$sLen(src string, length %3$s) *%5$s {\n" +
+                generateMaxLengthCheck(lengthToken.encoding(), "length", indent) +
                 indent + "\tlengthOfLengthField := uint64(%2$d)\n" +
                 indent + "\tlengthPosition := m.SbePosition()\n" +
                 indent + "\tm.SetSbePosition(lengthPosition + lengthOfLengthField)\n" +
@@ -1134,6 +1139,7 @@ public class GolangFlyweightGenerator implements CodeGenerator
                 indent + "\tlengthPosition := m.SbePosition()\n" +
                 indent +
                 "\tdataLength := uint64(%4$s(m.buffer[lengthPosition : lengthPosition+lengthOfLengthField]))\n" +
+                generateMaxLengthCheck(lengthToken.encoding(), "dataLength", indent) +
                 indent + "\tm.SetSbePosition(lengthPosition + lengthOfLengthField)\n" +
                 indent + "\tpos := m.SbePosition()\n" +
                 indent + "\tm.SetSbePosition(pos + dataLength)\n" +
@@ -1162,6 +1168,16 @@ public class GolangFlyweightGenerator implements CodeGenerator
 
             i += token.componentTokenCount();
         }
+    }
+
+    private static String generateMaxLengthCheck(
+        final Encoding lengthEncoding, final String lengthName, final String indent)
+    {
+        return
+            indent + "\tif " + lengthName + " > " +
+            Long.toUnsignedString(lengthEncoding.applicableMaxValue().longValue()) + " {\n" +
+            indent + "\t\tpanic(\"length too long for length type [E109]\")\n" +
+            indent + "\t}\n";
     }
 
     private void generateVarDataDescriptors(
