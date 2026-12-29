@@ -46,6 +46,8 @@ set(ACCESS_ORDER_SCHEMA ${CODEC_SCHEMA_DIR}/field-order-check-schema.xml)
 set(VERSIONED_MESSAGE_V1_SCHEMA ${CODEC_SCHEMA_DIR}/versioned-message-v1.xml)
 set(VERSIONED_MESSAGE_V2_SCHEMA ${CODEC_SCHEMA_DIR}/versioned-message-v2.xml)
 set(UINT64_LENGTH_SCHEMA ${CODEC_SCHEMA_DIR}/uint64-length-schema.xml)
+set(UINT64_VAR_DATA_LENGTH_SCHEMA ${CODEC_SCHEMA_DIR}/uint64-var-data-length-schema.xml)
+set(VAR_DATA_MAX_LENGTH_SCHEMA ${CODEC_SCHEMA_DIR}/var-data-max-length-schema.xml)
 set(WIRE_BOUNDS_SCHEMA ${CODEC_SCHEMA_DIR}/wire-bounds-test-schema.xml)
 set(UINT64_VAR_DATA_LENGTH_SCHEMA ${CODEC_SCHEMA_DIR}/uint64-var-data-length-schema.xml)
 
@@ -69,6 +71,8 @@ add_custom_command(
         ${VERSIONED_MESSAGE_V1_SCHEMA}
         ${VERSIONED_MESSAGE_V2_SCHEMA}
         ${UINT64_LENGTH_SCHEMA}
+        ${UINT64_VAR_DATA_LENGTH_SCHEMA}
+        ${VAR_DATA_MAX_LENGTH_SCHEMA}
         ${WIRE_BOUNDS_SCHEMA}
         ${UINT64_VAR_DATA_LENGTH_SCHEMA}
     sbe-jar ${SBE_JAR}
@@ -97,6 +101,8 @@ add_custom_command(
             ${VERSIONED_MESSAGE_V1_SCHEMA}
             ${VERSIONED_MESSAGE_V2_SCHEMA}
             ${UINT64_LENGTH_SCHEMA}
+            ${UINT64_VAR_DATA_LENGTH_SCHEMA}
+            ${VAR_DATA_MAX_LENGTH_SCHEMA}
             ${WIRE_BOUNDS_SCHEMA}
             ${UINT64_VAR_DATA_LENGTH_SCHEMA}
 )
@@ -120,6 +126,10 @@ sbe_test(FieldAccessOrderCheckTest codecs)
 target_compile_definitions(FieldAccessOrderCheckTest PRIVATE SBE_ENABLE_PRECEDENCE_CHECKS_IN_TESTS)
 sbe_test(VersionedMessageTest codecs)
 sbe_test(Uint64LengthTest codecs)
+sbe_test(VarDataUint64LengthTest codecs)
+sbe_test(VarDataUint64LengthNoBoundsCheckTest codecs)
+sbe_test(VarDataMaxLengthTest codecs)
+sbe_test(VarDataMaxLengthNoBoundsCheckTest codecs)
 sbe_test(VarDataAsStringBoundsTest codecs)
 sbe_test(VarDataAsStringNoBoundsCheckTest codecs)
 sbe_test(VarDataLengthPrefixBoundsTest codecs)

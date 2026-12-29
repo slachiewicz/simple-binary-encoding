@@ -1174,6 +1174,7 @@ public class CppGenerator implements CodeGenerator
                 indent + "        %5$s lengthFieldValue;\n" +
                 indent + "        std::memcpy(&lengthFieldValue, m_buffer + lengthPosition, sizeof(%5$s));\n" +
                 indent + "        std::uint64_t dataLength = %4$s(lengthFieldValue);\n" +
+                generateLengthMaxCheck(indent, lengthToken.encoding(), "dataLength") +
                 indent + "        std::uint64_t pos = sbeCheckPosition(lengthPosition + lengthOfLengthField);\n" +
                 generateDataPositionAdvance(indent) +
                 indent + "        return dataLength;\n" +
@@ -1194,6 +1195,7 @@ public class CppGenerator implements CodeGenerator
                 indent + "        %4$s lengthFieldValue;\n" +
                 indent + "        std::memcpy(&lengthFieldValue, m_buffer + sbePosition(), sizeof(%4$s));\n" +
                 indent + "        std::uint64_t dataLength = %5$s(lengthFieldValue);\n" +
+                generateLengthMaxCheck(indent, lengthToken.encoding(), "dataLength") +
                 indent + "        std::uint64_t pos = sbeCheckPosition(sbePosition() + %3$d);\n" +
                 indent + "        const char *fieldPtr = m_buffer + pos;\n" +
                 generateDataPositionAdvance(indent) +
@@ -1218,6 +1220,7 @@ public class CppGenerator implements CodeGenerator
                 indent + "        %5$s lengthFieldValue;\n" +
                 indent + "        std::memcpy(&lengthFieldValue, m_buffer + lengthPosition, sizeof(%5$s));\n" +
                 indent + "        std::uint64_t dataLength = %4$s(lengthFieldValue);\n" +
+                generateLengthMaxCheck(indent, lengthToken.encoding(), "dataLength") +
                 indent + "        std::uint64_t bytesToCopy = length < dataLength ? length : dataLength;\n" +
                 indent + "        std::uint64_t pos = sbePosition();\n" +
                 generateDataPositionAdvance(indent) +
@@ -1234,6 +1237,7 @@ public class CppGenerator implements CodeGenerator
             new Formatter(sb).format("\n" +
                 indent + "    %5$s &put%1$s(const char *src, const %3$s length)\n" +
                 indent + "    {\n" +
+                generateLengthMaxCheck(indent, lengthToken.encoding(), "length") +
                 "%6$s" +
                 indent + "        std::uint64_t lengthOfLengthField = %2$d;\n" +
                 indent + "        std::uint64_t lengthPosition = sbePosition();\n" +
@@ -1276,6 +1280,7 @@ public class CppGenerator implements CodeGenerator
                 indent + "        %5$s lengthFieldValue;\n" +
                 indent + "        std::memcpy(&lengthFieldValue, m_buffer + lengthPosition, sizeof(%5$s));\n" +
                 indent + "        std::uint64_t dataLength = %4$s(lengthFieldValue);\n" +
+                generateLengthMaxCheck(indent, lengthToken.encoding(), "dataLength") +
                 indent + "        std::uint64_t pos = sbePosition();\n" +
                 generateDataPositionAdvance(indent) +
                 indent + "        const std::string result(m_buffer + pos, dataLength);\n" +
@@ -1303,6 +1308,7 @@ public class CppGenerator implements CodeGenerator
                 indent + "        %5$s lengthFieldValue;\n" +
                 indent + "        std::memcpy(&lengthFieldValue, m_buffer + lengthPosition, sizeof(%5$s));\n" +
                 indent + "        std::uint64_t dataLength = %4$s(lengthFieldValue);\n" +
+                generateLengthMaxCheck(indent, lengthToken.encoding(), "dataLength") +
                 indent + "        std::uint64_t pos = sbePosition();\n" +
                 generateDataPositionAdvance(indent) +
                 indent + "        const std::string_view result(m_buffer + pos, dataLength);\n" +
@@ -1363,6 +1369,20 @@ public class CppGenerator implements CodeGenerator
             indent + "            throw std::runtime_error(\"buffer too short for data [E100]\");\n" +
             indent + "        }\n" +
             indent + "        sbePosition(pos + dataLength);\n";
+    }
+
+    /*
+     * A var data length above the maxValue of its length type is invalid on the wire, whether or not the data fits in
+     * the buffer. The check stays on with SBE_NO_BOUNDS_CHECK.
+     */
+    private static String generateLengthMaxCheck(
+        final String indent, final Encoding lengthEncoding, final String lengthName)
+    {
+        return
+            indent + "        if (" + lengthName + " > " + generateMaxValueLiteral(lengthEncoding, "") + ")\n" +
+            indent + "        {\n" +
+            indent + "            throw std::runtime_error(\"length too long for length type [E109]\");\n" +
+            indent + "        }\n";
     }
 
     private void generateVarDataDescriptors(
