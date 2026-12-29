@@ -701,12 +701,17 @@ public class CSharpGenerator implements CodeGenerator
         return sb;
     }
 
-    private static String generateMaxLengthCheck(
-        final String indent, final Encoding lengthEncoding, final String lengthName)
+    private static int maxVarDataLength(final Encoding lengthEncoding)
     {
         final long maxValue = lengthEncoding.applicableMaxValue().longValue();
         // The length is cast to int, which the maxValue of a uint64 (negative as a long) does not fit.
-        final long maxLength = maxValue < 0 ? Integer.MAX_VALUE : Math.min(maxValue, Integer.MAX_VALUE);
+        return maxValue < 0 ? Integer.MAX_VALUE : (int)Math.min(maxValue, Integer.MAX_VALUE);
+    }
+
+    private static String generateMaxLengthCheck(
+        final String indent, final Encoding lengthEncoding, final String lengthName)
+    {
+        final int maxLength = maxVarDataLength(lengthEncoding);
 
         return
             indent + INDENT + "if (" + lengthName + " > " + maxLength + ")\n" +
@@ -2368,6 +2373,12 @@ public class CSharpGenerator implements CodeGenerator
             if (characterEncoding == null)
             {
                 final String name = Generators.toUpperFirstChar(varDataToken.name());
+                // unsigned, so that a uint32 length above int.MaxValue is rejected too
+                append(sb, indent, "if ((uint)" + name + "Length() > " + maxVarDataLength(lengthToken.encoding()) + ")");
+                append(sb, indent, "{");
+                append(sb, indent, "    throw new IndexOutOfRangeException(" +
+                    "\"length > maxValue for type: \" + (uint)" + name + "Length());");
+                append(sb, indent, "}");
                 append(sb, indent, "builder.Append(" + name + "Length()).Append(\" bytes of raw data\");");
                 append(sb, indent, "_parentMessage.Limit = _parentMessage.Limit + " +
                     sizeOfLengthField + " + " + name + "Length();\n");

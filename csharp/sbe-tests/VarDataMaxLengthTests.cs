@@ -51,6 +51,14 @@ namespace Org.SbeTool.Sbe.Tests
             AssertRejected(() => EncodeSchemaMax().SetPayload(new string('x', SchemaMaxLength + 1)));
         }
 
+        [TestMethod]
+        public void ToStringRejectsRawDataLengthAboveMaxValue()
+        {
+            StringAssert.Contains(DecodeRawData(4).ToString(), "4 bytes of raw data");
+            AssertRejected(() => DecodeRawData(1073741825).ToString());
+            AssertRejected(() => DecodeRawData(uint.MaxValue).ToString());
+        }
+
         private static void AssertRejected(Action action)
         {
             var exception = Assert.ThrowsException<IndexOutOfRangeException>(action);
@@ -76,6 +84,15 @@ namespace Org.SbeTool.Sbe.Tests
         {
             var message = new SchemaMax();
             message.WrapForDecode(Message(length), 0, BlockLength, 0);
+            return message;
+        }
+
+        private static Issue488.Issue488 DecodeRawData(uint length)
+        {
+            var buffer = new DirectBuffer(new byte[64]);
+            buffer.Uint32PutBigEndian(0, length);
+            var message = new Issue488.Issue488();
+            message.WrapForDecode(buffer, 0, 0, 0);
             return message;
         }
 
