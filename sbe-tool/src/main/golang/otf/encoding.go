@@ -1,4 +1,4 @@
-// Copyright 2013-2025 Real Logic Limited.
+// Copyright 2013-2026 Real Logic Limited.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -661,6 +661,39 @@ func (e *Encoding) TimeUnit() string {
 
 func (e *Encoding) SemanticType() string {
 	return e.semanticType
+}
+
+// applicableMaxUIntValue returns the largest count or length the encoding can carry: the schema maxValue when set,
+// otherwise the default maxValue of the primitive type. For an unsigned type that is one below the type maximum,
+// because the type maximum is the null value.
+func (e *Encoding) applicableMaxUIntValue() uint64 {
+	if e.maxValue.size != 0 {
+		if e.primitiveType.IsUnsigned() {
+			return e.maxValue.asUInt
+		}
+		if e.maxValue.asInt >= 0 {
+			return uint64(e.maxValue.asInt)
+		}
+	}
+
+	switch e.primitiveType {
+	case UINT8:
+		return math.MaxUint8 - 1
+	case UINT16:
+		return math.MaxUint16 - 1
+	case UINT32:
+		return math.MaxUint32 - 1
+	case INT8:
+		return math.MaxInt8
+	case INT16:
+		return math.MaxInt16
+	case INT32:
+		return math.MaxInt32
+	case INT64:
+		return math.MaxInt64
+	default:
+		return math.MaxUint64 - 1
+	}
 }
 
 func (e *Encoding) ApplicableNullValue() PrimitiveValue {
