@@ -29,3 +29,28 @@ func TestDecodeRejectsLengthAboveSchemaMaxValue(t *testing.T) {
 		t.Error("length 11 was decoded")
 	}
 }
+
+func TestEncodeRejectsLengthAboveMaxValue(t *testing.T) {
+	encode := func(length int, encodeMessage func(payload []uint8, buffer *bytes.Buffer) error) error {
+		return encodeMessage(make([]uint8, length), new(bytes.Buffer))
+	}
+	defaultMax := func(payload []uint8, buffer *bytes.Buffer) error {
+		return (&DefaultMax{Payload: payload}).Encode(NewSbeGoMarshaller(), buffer, false)
+	}
+	schemaMax := func(payload []uint8, buffer *bytes.Buffer) error {
+		return (&SchemaMax{Payload: payload}).Encode(NewSbeGoMarshaller(), buffer, false)
+	}
+
+	if err := encode(254, defaultMax); err != nil {
+		t.Errorf("length 254: %v", err)
+	}
+	if err := encode(255, defaultMax); err == nil {
+		t.Error("length 255 was encoded")
+	}
+	if err := encode(10, schemaMax); err != nil {
+		t.Errorf("length 10: %v", err)
+	}
+	if err := encode(11, schemaMax); err == nil {
+		t.Error("length 11 was encoded")
+	}
+}
