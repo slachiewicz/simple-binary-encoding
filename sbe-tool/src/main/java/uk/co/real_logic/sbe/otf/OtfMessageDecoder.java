@@ -311,6 +311,13 @@ public class OtfMessageDecoder
             {
                 bufferOffset += dataToken.offset();
 
+                final long maxLength = lengthToken.encoding().applicableMaxValue().longValue();
+                if (length > maxLength)
+                {
+                    throw new IndexOutOfBoundsException(
+                        "var data length=" + length + " is greater than maxValue=" + maxLength);
+                }
+
                 if (length < 0 || length > buffer.capacity() - bufferOffset)
                 {
                     throw new IndexOutOfBoundsException(
