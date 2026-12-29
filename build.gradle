@@ -1,5 +1,5 @@
 /*
- * Copyright 2013-2025 Real Logic Limited.
+ * Copyright 2013-2026 Real Logic Limited.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -964,6 +964,7 @@ tasks.register('generateCSharpTestCodecs', JavaExec) {
             'sbe-tool/src/test/resources/example-bigendian-test-schema.xml',
             'sbe-tool/src/test/resources/field-order-check-schema.xml',
             'sbe-tool/src/test/resources/floating-point-infinity-schema.xml',
+            'sbe-tool/src/test/resources/var-data-max-length-schema.xml',
             'sbe-benchmarks/src/main/resources/fix-message-samples.xml']
 }
 
