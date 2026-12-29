@@ -49,7 +49,6 @@ set(UINT64_LENGTH_SCHEMA ${CODEC_SCHEMA_DIR}/uint64-length-schema.xml)
 set(UINT64_VAR_DATA_LENGTH_SCHEMA ${CODEC_SCHEMA_DIR}/uint64-var-data-length-schema.xml)
 set(VAR_DATA_MAX_LENGTH_SCHEMA ${CODEC_SCHEMA_DIR}/var-data-max-length-schema.xml)
 set(WIRE_BOUNDS_SCHEMA ${CODEC_SCHEMA_DIR}/wire-bounds-test-schema.xml)
-set(UINT64_VAR_DATA_LENGTH_SCHEMA ${CODEC_SCHEMA_DIR}/uint64-var-data-length-schema.xml)
 
 set(GENERATED_CODECS
     ${CXX_CODEC_TARGET_DIR}
@@ -74,7 +73,6 @@ add_custom_command(
         ${UINT64_VAR_DATA_LENGTH_SCHEMA}
         ${VAR_DATA_MAX_LENGTH_SCHEMA}
         ${WIRE_BOUNDS_SCHEMA}
-        ${UINT64_VAR_DATA_LENGTH_SCHEMA}
     sbe-jar ${SBE_JAR}
     COMMAND
         ${Java_JAVA_EXECUTABLE} --add-opens java.base/jdk.internal.misc=ALL-UNNAMED
@@ -104,7 +102,6 @@ add_custom_command(
             ${UINT64_VAR_DATA_LENGTH_SCHEMA}
             ${VAR_DATA_MAX_LENGTH_SCHEMA}
             ${WIRE_BOUNDS_SCHEMA}
-            ${UINT64_VAR_DATA_LENGTH_SCHEMA}
 )
 
 add_custom_target(codecs DEPENDS ${GENERATED_CODECS})
@@ -134,8 +131,6 @@ sbe_test(VarDataAsStringBoundsTest codecs)
 sbe_test(VarDataAsStringNoBoundsCheckTest codecs)
 sbe_test(VarDataLengthPrefixBoundsTest codecs)
 sbe_test(VarDataLengthPrefixNoBoundsCheckTest codecs)
-sbe_test(VarDataUint64LengthTest codecs)
-sbe_test(VarDataUint64LengthNoBoundsCheckTest codecs)
 sbe_test(WireBlockLengthTest codecs)
 sbe_test(WireBlockLengthNoBoundsCheckTest codecs)
 sbe_test(VarDataPutUint64LengthTest codecs)

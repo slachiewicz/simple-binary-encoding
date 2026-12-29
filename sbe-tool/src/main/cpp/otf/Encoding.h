@@ -1,5 +1,5 @@
 /*
- * Copyright 2013-2025 Real Logic Limited.
+ * Copyright 2013-2026 Real Logic Limited.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -691,6 +691,31 @@ public:
     inline const PrimitiveValue &maxValue() const
     {
         return m_maxValue;
+    }
+
+    /**
+     * Largest count or length that a numInGroup or var data length field can carry: the schema maxValue when set,
+     * otherwise the default maxValue of the primitive type, which for an unsigned type is one below the type maximum
+     * because the type maximum is the null value.
+     */
+    inline std::uint64_t applicableMaxUIntValue() const
+    {
+        if (0 != m_maxValue.size() && (PrimitiveType::UINT64 == m_primitiveType || m_maxValue.getAsInt() >= 0))
+        {
+            return m_maxValue.getAsUInt();
+        }
+
+        switch (m_primitiveType)
+        {
+            case PrimitiveType::UINT8: return UINT8_MAX - 1;
+            case PrimitiveType::UINT16: return UINT16_MAX - 1;
+            case PrimitiveType::UINT32: return UINT32_MAX - 1;
+            case PrimitiveType::INT8: return INT8_MAX;
+            case PrimitiveType::INT16: return INT16_MAX;
+            case PrimitiveType::INT32: return INT32_MAX;
+            case PrimitiveType::INT64: return INT64_MAX;
+            default: return UINT64_MAX - 1;
+        }
     }
 
     inline const PrimitiveValue &nullValue() const

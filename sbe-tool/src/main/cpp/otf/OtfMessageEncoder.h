@@ -263,7 +263,7 @@ static std::size_t encodeData(
             }
 
             const std::uint64_t dataLength = encoder.varDataLength(token);
-            if (dataLength > maxUIntValue(lengthToken.encoding()))
+            if (dataLength > lengthToken.encoding().applicableMaxUIntValue())
             {
                 throw std::runtime_error("var data length too large for length type");
             }
@@ -320,7 +320,7 @@ static std::pair<std::size_t, std::size_t> encodeGroups(
 
         if (isPresent)
         {
-            if (numInGroup > maxUIntValue(numInGroupToken.encoding()))
+            if (numInGroup > numInGroupToken.encoding().applicableMaxUIntValue())
             {
                 throw std::runtime_error("numInGroup too large for numInGroup type");
             }
