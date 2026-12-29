@@ -383,15 +383,23 @@ std::string encodeCarError(OversizedEncoder &encoder, std::size_t capacity)
 
 TEST_F(OtfMessageEncoderTest, RejectsNumInGroupTooLargeForNumInGroupType)
 {
-    // room for every entry, so only the uint16 numInGroup can reject the count
-    OversizedEncoder encoder("fuelFigures", 65536);
+    // room for every entry, so only the uint16 numInGroup, whose largest count is 65534, can reject the count
+    OversizedEncoder encoder("fuelFigures", 65535);
     EXPECT_NE(encodeCarError(encoder, 4 * 1024 * 1024).find("numInGroup too large"), std::string::npos);
 }
 
 TEST_F(OtfMessageEncoderTest, RejectsVarDataLengthTooLargeForLengthType)
 {
-    OversizedEncoder encoder("manufacturer", 65536);
+    OversizedEncoder encoder("manufacturer", 65535);
     EXPECT_NE(encodeCarError(encoder, 1024 * 1024).find("var data length too large"), std::string::npos);
+}
+
+TEST_F(OtfMessageEncoderTest, AcceptsCountAndLengthAtLargestValue)
+{
+    OversizedEncoder group("fuelFigures", 65534);
+    EXPECT_EQ(encodeCarError(group, 4 * 1024 * 1024), "");
+    OversizedEncoder data("manufacturer", 65534);
+    EXPECT_EQ(encodeCarError(data, 1024 * 1024), "");
 }
 
 TEST_F(OtfMessageEncoderTest, RejectsVarDataLengthAboveSchemaMaxValue)
@@ -401,13 +409,13 @@ TEST_F(OtfMessageEncoderTest, RejectsVarDataLengthAboveSchemaMaxValue)
     EXPECT_NE(encodeCarError(encoder, 8192).find("var data length too large"), std::string::npos);
 }
 
-// A uint64 length has no tighter wire-field bound, so UINT64_MAX passes the range check. The remaining bounds
+// A uint64 length has no tighter wire-field bound, so UINT64_MAX - 1 passes the range check. The remaining bounds
 // check must compare against the remaining buffer without adding to bufferIndex, which would wrap.
 namespace {
 
 struct HugeVarDataEncoder : public OtfMessageEncoder::BasicTokenEncoder
 {
-    std::uint64_t varDataLength(Token &) override { return std::numeric_limits<std::uint64_t>::max(); }
+    std::uint64_t varDataLength(Token &) override { return std::numeric_limits<std::uint64_t>::max() - 1; }
 };
 
 std::string encodeUint64Error(OtfMessageEncoder::BasicTokenEncoder &encoder)
