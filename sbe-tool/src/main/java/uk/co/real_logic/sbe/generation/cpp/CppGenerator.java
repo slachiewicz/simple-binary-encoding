@@ -1234,8 +1234,8 @@ public class CppGenerator implements CodeGenerator
                 indent + "        std::memcpy(&lengthFieldValue, m_buffer + lengthPosition, sizeof(%5$s));\n" +
                 indent + "        std::uint64_t dataLength = %4$s(lengthFieldValue);\n" +
                 indent + "        std::uint64_t pos = sbePosition();\n" +
+                generateDataPositionAdvance(indent) +
                 indent + "        const std::string result(m_buffer + pos, dataLength);\n" +
-                indent + "        sbePosition(pos + dataLength);\n" +
                 indent + "        return result;\n" +
                 indent + "    }\n",
                 propertyName,
@@ -1260,8 +1260,8 @@ public class CppGenerator implements CodeGenerator
                 indent + "        std::memcpy(&lengthFieldValue, m_buffer + lengthPosition, sizeof(%5$s));\n" +
                 indent + "        std::uint64_t dataLength = %4$s(lengthFieldValue);\n" +
                 indent + "        std::uint64_t pos = sbePosition();\n" +
+                generateDataPositionAdvance(indent) +
                 indent + "        const std::string_view result(m_buffer + pos, dataLength);\n" +
-                indent + "        sbePosition(pos + dataLength);\n" +
                 indent + "        return result;\n" +
                 indent + "    }\n" +
                 indent + "    #endif\n",
