@@ -70,46 +70,6 @@ public:
     virtual void onVarData(Token &, char *, std::uint64_t, Token &) {}
 };
 
-/*
- * Largest count or length that a numInGroup or var-data length field can carry: the schema maxValue when set,
- * otherwise the range of its primitive type. putAsUInt narrows to the field width, so a larger value would put a
- * different count or length on the wire than the number of entries or bytes that follow it.
- */
-inline std::uint64_t maxUIntValue(const Encoding &encoding)
-{
-    std::uint64_t typeMax = UINT64_MAX;
-    bool isUnsigned = true;
-    switch (encoding.primitiveType())
-    {
-        case PrimitiveType::UINT8: typeMax = UINT8_MAX; break;
-        case PrimitiveType::UINT16: typeMax = UINT16_MAX; break;
-        case PrimitiveType::UINT32: typeMax = UINT32_MAX; break;
-        case PrimitiveType::INT8: typeMax = INT8_MAX; isUnsigned = false; break;
-        case PrimitiveType::INT16: typeMax = INT16_MAX; isUnsigned = false; break;
-        case PrimitiveType::INT32: typeMax = INT32_MAX; isUnsigned = false; break;
-        case PrimitiveType::INT64: typeMax = INT64_MAX; isUnsigned = false; break;
-        default: break;
-    }
-
-    const PrimitiveValue &maxValue = encoding.maxValue();
-    if (0 != maxValue.size())
-    {
-        if (isUnsigned)
-        {
-            if (maxValue.getAsUInt() < typeMax)
-            {
-                return maxValue.getAsUInt();
-            }
-        }
-        else if (maxValue.getAsInt() >= 0 && static_cast<std::uint64_t>(maxValue.getAsInt()) < typeMax)
-        {
-            return static_cast<std::uint64_t>(maxValue.getAsInt());
-        }
-    }
-
-    return typeMax;
-}
-
 template<typename TokenEncoder>
 static void encodeComposite(
     char *buffer,
