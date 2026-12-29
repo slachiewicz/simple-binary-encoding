@@ -2373,8 +2373,9 @@ public class CSharpGenerator implements CodeGenerator
             if (characterEncoding == null)
             {
                 final String name = Generators.toUpperFirstChar(varDataToken.name());
+                final int maxLength = maxVarDataLength(lengthToken.encoding());
                 // unsigned, so that a uint32 length above int.MaxValue is rejected too
-                append(sb, indent, "if ((uint)" + name + "Length() > " + maxVarDataLength(lengthToken.encoding()) + ")");
+                append(sb, indent, "if ((uint)" + name + "Length() > " + maxLength + ")");
                 append(sb, indent, "{");
                 append(sb, indent, "    throw new IndexOutOfRangeException(" +
                     "\"length > maxValue for type: \" + (uint)" + name + "Length());");
